@@ -3,7 +3,8 @@
 #include <string>
 #include <optional>
 
-
+// Checks that text has a given shape: 'd' in the shape means a digit, any other character must
+// match exactly. Example: shape "dddd-dd-dd" accepts "2026-12-17". Only used in this file.
 static bool matchesShape(const std::string& text, const std::string& shape) {
     if (text.size() != shape.size()) {
         return false;
@@ -20,6 +21,7 @@ static bool matchesShape(const std::string& text, const std::string& shape) {
     return true;
 }
 
+// True if the text is a real date "YYYY-MM-DD" (year 2000-2100, month 1-12, day 1-31).
 bool EnforcementController::isValidDate(const std::string& date) {
     if (!matchesShape(date, "dddd-dd-dd")) {
         return false;
@@ -40,6 +42,7 @@ bool EnforcementController::isValidDate(const std::string& date) {
     return true;
 }
 
+// True if the text is a real date and time "YYYY-MM-DD HH:MM" (hour 0-23, minute 0-59).
 bool EnforcementController::isValidDateTime(const std::string& dateTime) {
     if(!matchesShape(dateTime, "dddd-dd-dd dd:dd")) {
         return false;
@@ -62,6 +65,7 @@ bool EnforcementController::isValidDateTime(const std::string& dateTime) {
     return true;
 }
 
+// Largest violation id in the repository plus 1. Damaged records (id 0) are ignored
 int EnforcementController::nextViolationId() const {
     int maxId = 0;
     for (const auto& violation:violations_.getAll()) {
@@ -72,6 +76,7 @@ int EnforcementController::nextViolationId() const {
     return maxId +1;
 }
 
+// Same for fines.
 int EnforcementController::nextFineId() const {
     int maxId = 0;
     for (const auto& fine:fines_.getAll()) {
@@ -82,34 +87,36 @@ int EnforcementController::nextFineId() const {
     return maxId + 1;
 }
 
-
-RecordResult EnforcementController::recordViolation(const User& officer, const std::string& plate, ViolationType type, const std::string& location, const std::string& dateTime, Fine& createdFine) {
-    if (!officer.canRecordViolations()) {
+// Records a violation and creates its fine (FR7 + FR8). Returns what happened.
+RecordResult EnforcementController::recordViolation(const User& officer, const std::string& plate, 
+                                                ViolationType type, const std::string& location, 
+                                                const std::string& dateTime, Fine& createdFine) {
+    if (!officer.canRecordViolations()) {        // 1. Only users who may record violations (officers)
         return RecordResult::NotAuthorised;
     }
-    if (plate.empty() || location.empty()) {
+    if (plate.empty() || location.empty()) {     // 2. Plate and location must not be empty
         return RecordResult::MissingFields;
     }
-    if (!isValidDateTime(dateTime)) {
+    if (!isValidDateTime(dateTime)) {            // 3. The date and time must have the right format        
         return RecordResult::InvalidDateTime;
     }
-    std::optional<Vehicle> vehicle = vehicles_.findById(plate);
+    std::optional<Vehicle> vehicle = vehicles_.findById(plate);  // 4. The plate must belong to a registered vehicle
     if (!vehicle) {
         return RecordResult::UnknownVehicle;
     }
 
-    Violation violation(nextViolationId(), plate, dateTime, location, type);
+    Violation violation(nextViolationId(), plate, dateTime, location, type);  // 5. Save the violation
     violations_.add(violation);
 
     std::string issueDate = dateTime.substr(0, 10);
-    Fine fine = Fine::calculate(nextFineId(), violation, vehicle->getOwnerId(), penalties_, issueDate);
+    Fine fine = Fine::calculate(nextFineId(), violation, vehicle->getOwnerId(), penalties_, issueDate);   // 6. Create the fine from the penalty table, linked to the vehicle's owner, and same it 
     fines_.add(fine);
 
-    createdFine = fine;
+    createdFine = fine;     // 7. Give the fine back to the caller
     return RecordResult::Success;
 }
 
-
+// Finds violations by plate and date range. Empty filters are ignored; bad dates give an empty list.
 std::vector<Violation> EnforcementController::search(const std::string& plate, const std::string& from, const std::string& to) const {
     std::vector<Violation> result;
     if (!from.empty() && !isValidDate(from)) {
@@ -140,7 +147,7 @@ std::vector<Violation> EnforcementController::search(const std::string& plate, c
     return result;
 }
 
-
+// Only an administrator may change an amount; the table rejects invalid amounts.
 PenaltyResult EnforcementController::setPenalty(const User& admin, ViolationType type, double amount) {
     if (admin.getRole() != UserRole::Administrator) {
         return PenaltyResult::NotAuthorised;
@@ -151,7 +158,7 @@ PenaltyResult EnforcementController::setPenalty(const User& admin, ViolationType
     return PenaltyResult::Success;
 }
 
-
+// Collects the fines of one owner, skipping damaged records (id 0).
 std::vector<Fine> EnforcementController::getFinesOf(int ownerId) const {
     std::vector<Fine> result;
     for (const Fine& fine : fines_.getAll()) {

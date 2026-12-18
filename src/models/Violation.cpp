@@ -13,7 +13,7 @@ static std::string cleanField(const std::string& text) {
     return result;
 }
 
-// Parameterized constructor
+// Constructor: stores the values. Plate and location are cleaned first.
 Violation::Violation(int violationId, std::string plateNumber, std::string dateTime, std::string location, ViolationType type) : violationId_(violationId), plateNumber_(cleanField(plateNumber)), dateTime_(dateTime), location_(cleanField(location)), type_(type) {}
 
 // getters
@@ -38,12 +38,15 @@ std::string Violation::getId() const {
     return std::to_string(violationId_);
 }
 
-// Convert Violation object to CSV format
+// Writes the violation as one CSV line, in the same order the constructor takes the values.
 std::string Violation::toCsv() const {
     return std::to_string(violationId_) + "," + plateNumber_ + "," + dateTime_ + "," + location_ + "," + enumName(type_);
 }
 
+// Reads one CSV line back into a Violation. It never crashes: a line with the wrong number of
+// fields, or an id that is not a number, gives an empty violation (id 0).
 Violation Violation::fromCsv(const std::string& line) {
+    
     // 1. Split the line at commas
     std::vector<std::string> fields;
     std::istringstream stream(line);

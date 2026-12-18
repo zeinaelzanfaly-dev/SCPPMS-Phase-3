@@ -6,11 +6,17 @@
 #include "models/Violation.h"
 #include "models/PenaltyTable.h"
 
+// Fine: the fine created for a violation (FR8).
+// Life cycle: FineIssued -> Paid (markPaid) or FineIssued -> UnderAppeal (appeal, within 14 days,
+// only once). It refers to the violation and the owner by id, and inherits from nothing.
+
 class Fine {
 public:
-    // Default constructor
+    // Default constructor: Empty fine (id 0). Used by the repository and returned for a damaged CSV line.
     Fine() = default;
-    // Parameterized constructor
+
+    // Parameterized constructor: Creates a new fine for a violation. The amount is copied from the penalty table at this
+    // moment, so later changes to the table do not change existing fines.
     Fine(int fineId, int violationId, int ownerId, double amount, FineStatus status, std::string issueDate);
 
     static Fine calculate(int fineId, const Violation& violation, int ownerId, const PenaltyTable& table, const std::string& issueDate);
@@ -26,12 +32,17 @@ public:
     // getId() returns std::to_string(fineId)
     std::string getId() const { return std::to_string(fineId_); }
 
-    // Methods
+    // Marks the fine as paid. Only allowed while the status is FineIssued; otherwise returns false.
     bool markPaid();
+
+    // Starts an appeal if the fine is appealable. Returns false and changes nothing if not.
     bool appeal(const std::string& today);
+
+    // True if the fine is still FineIssued, no appeal was used yet, and today is 0 to 14 days
+    // after the issue date.
     bool isAppealable(const std::string& today) const;
 
-    // Convert Fine object to and from CSV format
+    // Turns the fine into one CSV line.  Rebuilds a fine from a CSV line (damaged line -> id 0)
     std::string toCsv() const;
     static Fine fromCsv(const std::string& line);
 
@@ -42,7 +53,7 @@ private:
     double amount_ = 0.0;
     FineStatus status_ = FineStatus::FineIssued;
     std::string issueDate_;
-    bool appealUsed_ = false; // Indicates whether the appeal has been used or not.
+    bool appealUsed_ = false;   // true once the one allowed appeal has been used
 };
 
 #endif // FINE_H

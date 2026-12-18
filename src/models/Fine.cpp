@@ -5,7 +5,8 @@
 #include <sstream>
 #include <vector>
 
-// A date helper function to calculate the difference in days between two dates in "YYYY-MM-DD" format
+// Converts a date "YYYY-MM-DD" into the number of days since 1 January 1970, so two dates can be
+// subtracted. Returns -1 if the date is invalid. Only used in this file.
 static int dayNumber(const std::string& date) {
     int year = 0, month = 0, day = 0;
     if (std::sscanf(date.c_str(), "%d-%d-%d", &year, &month, &day) != 3) {
@@ -26,17 +27,17 @@ static int dayNumber(const std::string& date) {
     return static_cast<int>(seconds / (60 * 60 * 24));
 }
 
-// Constructor
+// Constructor: stores the values; the amount is stored only if it is a real, non-negative number.
 Fine::Fine(int fineId, int violationId, int ownerId, double amount, FineStatus status, std::string issueDate)
     : fineId_(fineId), violationId_(violationId), ownerId_(ownerId), amount_((std::isfinite(amount) && amount>=0.0) ? amount : 0.0), status_(status), issueDate_(issueDate) {}
 
-// Static method to calculate the fine based on the violation and penalty table
+// Creates a fine from a violation: the amount comes from the penalty table (FR8).
 Fine Fine::calculate(int fineId, const Violation& violation, int ownerId, const PenaltyTable& table, const std::string& issueDate) {
     double amount = table.getAmount(violation.getType());
     return Fine(fineId, violation.getViolationId(), ownerId, amount, FineStatus::FineIssued, issueDate);
 }
 
-// Mark the fine as paid
+// FineIssued -> Paid. Any other status returns false.
 bool Fine::markPaid() {
     if (status_ == FineStatus::FineIssued) {
         status_ = FineStatus::Paid;
@@ -45,6 +46,7 @@ bool Fine::markPaid() {
     return false;
 }
 
+// A fine can be appealed once, within 14 days of its issue date, while it is still FineIssued.
 bool Fine::isAppealable(const std::string& today) const {
     if (status_ != FineStatus::FineIssued) {
         return false; // Cannot appeal if not issued
@@ -61,6 +63,7 @@ bool Fine::isAppealable(const std::string& today) const {
     return false;
 }
 
+// Moves the fine to UnderAppeal and records that the appeal was used.
 bool Fine::appeal(const std::string& today) {
     if (!isAppealable(today)) {
         return false; // Cannot appeal if not appealable
@@ -70,11 +73,14 @@ bool Fine::appeal(const std::string& today) {
     return true;
 }
 
+// Writes the fine as one CSV line. The appeal flag is saved as 1 (used) or 0 (not used).
 std::string Fine::toCsv() const {
     return std::to_string(fineId_) + "," + std::to_string(violationId_) + "," + std::to_string(ownerId_) + "," +
            std::to_string(amount_) + "," + enumName(status_) + "," + issueDate_ + "," + (appealUsed_ ? "1" : "0");
 }
 
+// Reads one CSV line back into a Fine. A line with the wrong number of fields, or a bad number
+// or amount, gives an empty fine (id 0).
 Fine Fine::fromCsv(const std::string& line) {
     std::vector<std::string> fields;
     std::istringstream stream(line);
