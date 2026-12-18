@@ -1,0 +1,50 @@
+#ifndef USER_H
+#define USER_H
+#include <string>
+#include "Enums.h"
+#endif // USER_H
+
+class User {
+private:
+    static std::string addMinutes(const std::string& dateTime, int minutes); // use <ctime>
+
+    int userId_;
+    std::string name_;
+    std::string email_;
+    std::string passwordHash_;
+    int failedAttempts_;
+    bool isLocked_;
+    std::string lockedUntil_;
+    bool isLoggedIn_ = false;
+
+protected:
+    User(int userId, const std::string& name, const std::string& email,
+    const std::string& passwordHash, int failedAttempts = 0,
+    bool isLocked = false, const std::string& lockedUntil = "");
+
+public:
+    static constexpr int MAX_FAILED_ATTEMPTS = 3;
+    static constexpr int LOCK_MINUTES = 15;
+
+    virtual ~User() = default;
+    virtual UserRole getRole() const = 0;
+    virtual bool canReviewPermits() const;      // returns false by default
+    virtual bool canRecordViolations() const;   // returns false by default
+    virtual std::string extraFields() const = 0; // CSV tail
+
+    bool login(const std::string& password, const std::string& dateTime);
+    void logout();
+    void lockAccount(const std::string& until);
+    void unlockAccount(); // clears flag, counter, and lockedUntil_
+
+    bool isLoggedIn() const;
+    bool isLocked() const;
+    int getUserId() const;
+    int getFailedAttempts() const;
+    std::string getName() const;
+    std::string getEmail() const;
+    std::string getPasswordHash() const;
+    std::string getId() const; // std::to_string(userId_)
+    std::string toCsv() const;
+
+};
