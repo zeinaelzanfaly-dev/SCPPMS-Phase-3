@@ -1,9 +1,10 @@
-#ifndef STUDENT_H
-#define STUDENT_H
+// models/Student.h (Member A, FR1): student account. Adds studentId and the disability
+// entitlement flag (used by permit rules) to User; saved to CSV by UserRepository.
+#pragma once
 
 #include <string>
 #include "models/User.h"
-#include "Enums.h"
+#include "models/Enums.h"
 
 class Student : public User {
 private:
@@ -11,7 +12,6 @@ private:
     bool hasDisabilityEntitlement_;
 
 public:
-//constructor
     Student(int userId,
             const std::string& name,
             const std::string& email,
@@ -26,7 +26,7 @@ public:
           studentId_(studentId),
           hasDisabilityEntitlement_(hasDisabilityEntitlement) {}
 
-    UserRole getRole() const override { return UserRole::Student; } //implements the pure virtual getRole() const=0 to initiate Student
+    UserRole getRole() const override { return UserRole::Student; }
 
     std::string extraFields() const override {
         return studentId_ + "," + (hasDisabilityEntitlement_ ? "1" : "0");
@@ -34,7 +34,4 @@ public:
 
     std::string getStudentId() const { return studentId_; }
     bool hasDisabilityEntitlement() const { return hasDisabilityEntitlement_; }
-
 };
-
-#endif // STUDENT_H
