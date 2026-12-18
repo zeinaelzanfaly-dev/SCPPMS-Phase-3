@@ -2,7 +2,6 @@
 #define USER_H
 #include <string>
 #include "Enums.h"
-#endif // USER_H
 
 class User {
 private:
@@ -48,3 +47,5 @@ public:
     std::string toCsv() const;
 
 };
+
+#endif // USER_H
