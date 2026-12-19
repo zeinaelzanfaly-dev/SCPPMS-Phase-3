@@ -3,6 +3,8 @@
 
 #include "controllers/EnforcementController.h"
 #include "models/User.h"
+#include "models/Enums.h"
+#include "repositories/IRepository.h"
 
 // EnforcementView: the console screens for violations and fines (FR7 + FR8)
 // This is the only place of the enforcement module that prints text and reads the user types.

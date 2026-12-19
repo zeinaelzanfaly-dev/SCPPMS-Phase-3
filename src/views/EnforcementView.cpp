@@ -3,6 +3,7 @@
 #include <iomanip>
 #include <sstream>
 #include <string>
+#include <vector>
 
 // Helper functions marked static are private to this file.
 namespace enforcement_view {
@@ -21,7 +22,7 @@ namespace enforcement_view {
             if (EnforcementController::isValidDateTime(answer)) {
                 return answer;
             }
-            console::line("Invalid date and time. Use YYY-MM-DD HH:MM, for example 2026-12-17 10:30.");
+            console::line("Invalid date and time. Use YYYY-MM-DD HH:MM, for example 2026-12-17 10:30.");
         }
         return "";
     }
@@ -49,7 +50,7 @@ namespace enforcement_view {
         console::line("4. Overstay");
 
         for (int attempt=0; attempt<3; ++attempt) {
-            int choice = console::promptInt("Choose a type (1-4)", 1, 4);
+            int choice = console::promptInt("Choose a type", 1, 4);
             switch(choice) {
                 case 1:
                     type = ViolationType::ExpiredPermit;
@@ -106,5 +107,164 @@ namespace enforcement_view {
         fine.getIssueDate());
     }
 
-} //namespace enforcement_view
+
+    //Screen 1: Officers record a violation and create a fine.
+    // Officer screen: collects the input, asks the controller to record the violation,
+    // then turns the result code into a message. No rules live here, only input/output.
+    void recordViolationScreen(EnforcementController& controller, const User& user) {
+        console::header("Record Violation");
+
+        std::string plate = console::prompt("Plate number");
+        ViolationType type;
+        if (!askViolationType(type)) {
+            return;
+        }
+
+        std::string location = console::prompt("Location");
+        std::string dateTime = askDateTime("Date and time (YYYY-MM-DD HH:MM)");
+        if (dateTime.empty()) {
+            return;
+        }
+
+        Fine fine;
+        RecordResult result = controller.recordViolation(user, plate, type, location, dateTime, fine);
+
+        switch (result) {
+            case RecordResult::Success:
+                console::line("Violation recorded. Fine #" + std::to_string(fine.getFineId()) +
+                          ": " + money(fine.getAmount()) + " EGP.");
+                break;
+            case RecordResult::NotAuthorised:
+                console::line("You are not allowed to record violations.");
+                break;
+            case RecordResult::MissingFields:
+                console::line("Plate and location are required.");
+                break;
+            case RecordResult::InvalidDateTime:
+                console::line("Invalid date and time. Use YYYY-MM-DD HH:MM.");
+                break;
+            case RecordResult::UnknownVehicle:
+                console::line("No registered vehicle has that plate. Check the plate or register the vehicle first.");
+                break;
+        }
+}
+
+    // Screen 2: Officers and admins search violations by plate and/or date range.
+    void searchViolationsScreen(EnforcementController& controller, const User& user) {
+        (void)user;
+        console::header("Search Violations");
+
+        std::string plate = console::prompt("Plate (blank = any)");
+        std::string from = askDateOrBlank("From date (YYYY-MM-DD, blank = any)");
+        std::string to = askDateOrBlank("To date (YYYY-MM-DD, blank = any)");
+
+        std::vector<Violation> found = controller.search(plate, from, to);
+        if (found.empty()) {
+            console::line("No violations found. (Check that the dates are valid.)");
+            return;
+        }
+
+        for (const Violation& v : found) {
+            printViolation(v);
+        }
+    }
+
+    // Screen 3: Administrators update a penalty amount in the table.
+    void editPenaltyScreen(EnforcementController& controller, const User& user) {
+        console::header("Edit Penalty");
+
+        ViolationType type;
+        if (!askViolationType(type)) {
+            return;
+        }
+
+        double amount = 0.0;
+        if (!askAmount(amount)) {
+            return;
+        }
+
+        PenaltyResult result = controller.setPenalty(user, type, amount);
+        switch (result) {
+            case PenaltyResult::Success:
+                console::line("Penalty updated.");
+                break;
+            case PenaltyResult::NotAuthorised:
+                console::line("Only an administrator can change penalties.");
+                break;
+            case PenaltyResult::InvalidAmount:
+                console::line("Invalid amount. Enter a number that is 0 or more.");
+                break;
+        }
+    }
+
+    // Screen 4: Students and faculty list their own fines.
+    void listMyFinesScreen(const EnforcementController& controller, const User& user) {
+        console::header("My Fines");
+
+        std::vector<Fine> fines = controller.getFinesOf(user.getUserId());
+        if (fines.empty()) {
+            console::line("You have no fines.");
+            return;
+        }
+
+        for (const Fine& f : fines) {
+            printFine(f);
+        }
+    }
+
+    // Screen 5: Role-based enforcement menu.
+    // Shows a different menu for each role (officer, administrator, student/faculty)
+    // and sends the choice to the matching screen. Loops until the user chooses 0.
+    void runEnforcementMenu(EnforcementController& controller, const User& user) {
+        while (true) {
+            int maxOption = 1;
+
+            if (user.canRecordViolations()) {
+                maxOption = 2;
+                console::line("1. Record violation");
+                console::line("2. Search violations");
+                console::line("0. Back");
+                int choice = console::promptInt("Choose an option", 0, maxOption);
+                switch (choice) {
+                    case 0:
+                        return;
+                    case 1:
+                        recordViolationScreen(controller, user);
+                        break;
+                    case 2:
+                        searchViolationsScreen(controller, user);
+                        break;
+                }
+            } else if (user.getRole() == UserRole::Administrator) {
+                maxOption = 2;
+                console::line("1. Search violations");
+                console::line("2. Edit penalty");
+                console::line("0. Back");
+                int choice = console::promptInt("Choose an option", 0, maxOption);
+                switch (choice) {
+                    case 0:
+                        return;
+                    case 1:
+                        searchViolationsScreen(controller, user);
+                        break;
+                    case 2:
+                        editPenaltyScreen(controller, user);
+                        break;
+                }
+            } else {
+                maxOption = 1;
+                console::line("1. My fines");
+                console::line("0. Back");
+                int choice = console::promptInt("Choose an option", 0, maxOption);
+                switch (choice) {
+                    case 0:
+                        return;
+                    case 1:
+                        listMyFinesScreen(controller, user);
+                        break;
+                }
+            }
+        }
+    }
+}  //namespace enforcement_view
 
