@@ -11,9 +11,36 @@ Defines who owns which Phase 3 C++17 modules, the branch and file rules we follo
 | D | Zeina Elzanfaly | `memberD-enforcement` | violations, fines, enforcement |
 
 ## Files per member
-- **Member A (19 files):** `User.h`, `User.cpp`, `Student.h`, `FacultyMember.h`, `Vehicle.h`, `Vehicle.cpp`, `AuthController.h`, `AuthController.cpp`, `VehicleController.h`, `VehicleController.cpp`, `VehicleView.h`, `VehicleView.cpp`, `AuthView.h`, `AuthView.cpp`, `UserRepository.h`, `UserRepository.cpp`, `Hash.h`, `test_auth.cpp`, `test_vehicle.cpp`
-- **Member B (19 files):** `ParkingPermit.h`, `ParkingPermit.cpp`, `GuestPass.h`, `GuestPass.cpp`, `ParkingAdministrator.h`, `Enums.h`, `PermitController.h`, `PermitController.cpp`, `PermitView.h`, `PermitView.cpp`, `IRepository.h`, `InMemoryRepository.h`, `CsvRepository.h`, `Date.h`, `Csv.h`, `Text.h`, `test_permits.cpp`, `test_repositories.cpp`, `test_main.cpp`
-- **Member C (19 files):** `ParkingLot.h`, `ParkingLot.cpp`, `ParkingSpace.h`, `Gate.h`, `Gate.cpp`, `LotController.h`, `LotController.cpp`, `GateController.h`, `GateController.cpp`, `ConsoleView.h`, `ConsoleView.cpp`, `LotView.h`, `LotView.cpp`, `main.cpp`, `SeedData.h`, `SeedData.cpp`, `CMakeLists.txt`, `Makefile`, `test_lots_gate.cpp`
+- **Member A (19 files):**
+  - `src/models/User.h`, `src/models/User.cpp`
+  - `src/models/Student.h`, `src/models/FacultyMember.h`
+  - `src/models/Vehicle.h`, `src/models/Vehicle.cpp`
+  - `src/controllers/AuthController.h`, `src/controllers/AuthController.cpp`
+  - `src/controllers/VehicleController.h`, `src/controllers/VehicleController.cpp`
+  - `src/views/AuthView.h`, `src/views/AuthView.cpp`
+  - `src/views/VehicleView.h`, `src/views/VehicleView.cpp`
+  - `src/repositories/UserRepository.h`, `src/repositories/UserRepository.cpp`
+  - `src/util/Hash.h`
+  - `tests/test_auth.cpp`, `tests/test_vehicle.cpp`
+- **Member B (19 files):**
+  - `src/models/ParkingPermit.h`, `src/models/ParkingPermit.cpp`
+  - `src/models/GuestPass.h`, `src/models/GuestPass.cpp`
+  - `src/models/ParkingAdministrator.h`, `src/models/Enums.h`
+  - `src/controllers/PermitController.h`, `src/controllers/PermitController.cpp`
+  - `src/views/PermitView.h`, `src/views/PermitView.cpp`
+  - `src/repositories/IRepository.h`, `src/repositories/InMemoryRepository.h`, `src/repositories/CsvRepository.h`
+  - `src/util/Date.h`, `src/util/Csv.h`, `src/util/Text.h`
+  - `tests/test_permits.cpp`, `tests/test_repositories.cpp`, `tests/test_main.cpp`
+- **Member C (19 files):**
+  - `src/models/ParkingLot.h`, `src/models/ParkingLot.cpp`, `src/models/ParkingSpace.h`
+  - `src/models/Gate.h`, `src/models/Gate.cpp`
+  - `src/controllers/LotController.h`, `src/controllers/LotController.cpp`
+  - `src/controllers/GateController.h`, `src/controllers/GateController.cpp`
+  - `src/views/ConsoleView.h`, `src/views/ConsoleView.cpp`
+  - `src/views/LotView.h`, `src/views/LotView.cpp`
+  - `src/main.cpp`, `src/SeedData.h`, `src/SeedData.cpp`
+  - `CMakeLists.txt`, `Makefile`
+  - `tests/test_lots_gate.cpp`
 - **Member D (18 files):**
   - `src/models/Violation.h`, `src/models/Violation.cpp`
   - `src/models/Fine.h`, `src/models/Fine.cpp`
