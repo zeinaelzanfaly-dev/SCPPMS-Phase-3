@@ -1,3 +1,6 @@
+// util/Hash.h (Member A, NFR3): header-only SHA-256, used as hashPassword() so no password is stored
+// in readable form. Called by User::login, the seed data (Member C) and the tests.
+
 #pragma once
 #include <cstdint>
 #include <cstdio>
