@@ -28,8 +28,11 @@ namespace {
 // ---------------------------------------------------------------------------
 class TestStudent : public User {
 public:
-    using User::User;
+    TestStudent(int userId, const std::string& name, const std::string& email,
+                const std::string& passwordHash)
+        : User(userId, name, email, passwordHash) {}
     UserRole getRole() const override { return UserRole::Student; }
+    std::string extraFields() const override { return ""; }
 };
 
 TestStudent makeStudent(int userId) {
@@ -559,4 +562,16 @@ TEST_CASE("PermitView: my permits and the menu") {
         }
         CHECK(fx.permits.getAll().empty());
     }
+}
+
+// --- Fix: plate case must not matter ---
+TEST_CASE("Permit application accepts a plate typed in another case") {
+    Fixture fx;
+    TestStudent student = makeStudent(1);
+    fx.vehicles.add(makeVehicle("abc123", 1));
+    CHECK(fx.controller.submitApplication(student, "ABC123", "Semester") == SubmitResult::Success);
+    // stored exactly as the vehicle was registered
+    CHECK(fx.controller.getPermitsOf(1)[0].getPlateNumber() == "abc123");
+    // a second application with another spelling is a duplicate
+    CHECK(fx.controller.submitApplication(student, "Abc123", "Semester") == SubmitResult::DuplicatePermit);
 }

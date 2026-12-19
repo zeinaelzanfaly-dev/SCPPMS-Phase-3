@@ -102,7 +102,7 @@ Fine Fine::fromCsv(const std::string& line) {
         return Fine(); // return a default Fine object if any conversion fails
     }
 
-    if (std::isfinite(amount) || amount >= 0.0) {
+    if (!std::isfinite(amount) || amount < 0.0) {
         return Fine(); // return a default Fine object if amount is not finite or negative
     }
 

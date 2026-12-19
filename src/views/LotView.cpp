@@ -39,7 +39,7 @@ bool isValidDateString(const std::string& date) {
 
 std::string promptDate(const std::string& label) {
     while (true) {
-        const std::string value = console::prompt(label);
+        const std::string value = console::promptOptional(label);
         if (value.empty()) {
             return "";
         }

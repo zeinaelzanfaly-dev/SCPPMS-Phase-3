@@ -170,11 +170,10 @@ void UserRepository::load() {
     }
 }
 /*Turns one CSV line into a real user object. It reads the role column and builds the
-matching class (Student or FacultyMember for now). The columns must be in this order:
+matching class (Student, FacultyMember, SecurityOfficer or ParkingAdministrator). The columns must be in this order:
 userId, role, name, email, passwordHash, failedAttempts, isLocked, lockedUntil, then
-the role-specific columns (two for Student and FacultyMember). Returns nullptr if the
-line has too few columns, a bad number, or a role that is not supported yet
-(SecurityOfficer and ParkingAdministrator are waiting for their teammates' constructors).*/
+the role-specific columns (two for Student, FacultyMember and SecurityOfficer, none for
+ParkingAdministrator). Returns nullptr if the line has too few columns or a bad number.*/
 std::unique_ptr<User> UserRepository::parseUser(const std::string& line) {
     std::vector<std::string> fields = splitCsv(line);
     if (fields.size() < 8) {
@@ -216,8 +215,19 @@ std::unique_ptr<User> UserRepository::parseUser(const std::string& line) {
                 failedAttempts, isLocked, lockedUntil,
                 fields[8], fields[9]);
         }
-        // case UserRole::Security:       return std::make_unique<SecurityOfficer>(...);
-        // case UserRole::Administrator:  return std::make_unique<ParkingAdministrator>(...);
+        case UserRole::Security: {
+            if (fields.size() < 10) {
+                return nullptr;
+            }
+            return std::make_unique<SecurityOfficer>(
+                userId, name, email, passwordHash,
+                fields[8], fields[9],
+                failedAttempts, isLocked, lockedUntil);
+        }
+        case UserRole::Administrator:
+            return std::make_unique<ParkingAdministrator>(
+                userId, name, email, passwordHash,
+                failedAttempts, isLocked, lockedUntil);
         default:
             return nullptr;
     }

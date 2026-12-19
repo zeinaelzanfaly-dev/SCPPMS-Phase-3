@@ -54,6 +54,22 @@ std::string prompt(const std::string& label) {
     }
 }
 
+std::string promptOptional(const std::string& label) {
+    while (true) {
+        std::cout << label << ": ";
+        std::string rawInput;
+        if (!std::getline(std::cin, rawInput)) {
+            return "";
+        }
+        const std::string input = trimWhitespace(rawInput);
+        if (input.find(',') != std::string::npos) {
+            line("Input cannot contain commas. Please try again.");
+            continue;
+        }
+        return input;
+    }
+}
+
 int promptInt(const std::string& label, int minValue, int maxValue) {
     if (minValue > maxValue) {
         return minValue;

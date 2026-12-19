@@ -2,6 +2,14 @@ build/
 *cmake-build-*/
 *.o
 *.d
+*.exe
+*.zip
+bin/
+obj/
+*.layout
+*.depend
+scppms
+scppms_tests
 data/*.csv
 *_tmp.csv
 .vscode/

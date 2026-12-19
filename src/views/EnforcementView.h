@@ -17,7 +17,7 @@ namespace enforcement_view {
     void recordViolationScreen(EnforcementController& controller, const User& officer);
 
     // Anyone searches violations by plate and date range. An empty answer means "any".
-    void searchViolationsScreen(const EnforcementController& controller);
+    void searchViolationsScreen(EnforcementController& controller, const User& user);
 
     // Administrator changes the fine amount for a violation type.
     void editPenaltyScreen(EnforcementController& controller, const User& admin);

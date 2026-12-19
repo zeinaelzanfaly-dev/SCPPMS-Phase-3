@@ -2,6 +2,7 @@
 #include <cctype>
 #include <string>
 #include <optional>
+#include "util/Text.h"
 
 // Checks that text has a given shape: 'd' in the shape means a digit, any other character must
 // match exactly. Example: shape "dddd-dd-dd" accepts "2026-12-17". Only used in this file.
@@ -21,7 +22,7 @@ static bool matchesShape(const std::string& text, const std::string& shape) {
     return true;
 }
 
-// True if the text is a real date "YYYY-MM-DD" (year 2000-2100, month 1-12, day 1-31).
+// True if the text is a real date "YYYY-MM-DD" (year 2000-2100, month 1-12, day valid for that month).
 bool EnforcementController::isValidDate(const std::string& date) {
     if (!matchesShape(date, "dddd-dd-dd")) {
         return false;
@@ -36,10 +37,17 @@ bool EnforcementController::isValidDate(const std::string& date) {
         return false;
     }
     
-    if (!(year>=2000 && year<=2100 && month>=1 && month<=12 && day>=1 && day<=31)) {
+    if (!(year>=2000 && year<=2100 && month>=1 && month<=12 && day>=1)) {
         return false;
     }
-    return true;
+    const bool leap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+    int maxDay = 31;
+    if (month == 4 || month == 6 || month == 9 || month == 11) {
+        maxDay = 30;
+    } else if (month == 2) {
+        maxDay = leap ? 29 : 28;
+    }
+    return day <= maxDay;
 }
 
 // True if the text is a real date and time "YYYY-MM-DD HH:MM" (hour 0-23, minute 0-59).
@@ -100,12 +108,18 @@ RecordResult EnforcementController::recordViolation(const User& officer, const s
     if (!isValidDateTime(dateTime)) {            // 3. The date and time must have the right format        
         return RecordResult::InvalidDateTime;
     }
-    std::optional<Vehicle> vehicle = vehicles_.findById(plate);  // 4. The plate must belong to a registered vehicle
+    std::optional<Vehicle> vehicle;              // 4. The plate must belong to a registered vehicle
+    for (const Vehicle& candidate : vehicles_.getAll()) {
+        if (samePlate(candidate.getPlateNumber(), plate)) {   // case-insensitive, like registration
+            vehicle = candidate;
+            break;
+        }
+    }
     if (!vehicle) {
         return RecordResult::UnknownVehicle;
     }
 
-    Violation violation(nextViolationId(), plate, dateTime, location, type);  // 5. Save the violation
+    Violation violation(nextViolationId(), vehicle->getPlateNumber(), dateTime, location, type);  // 5. Save the violation
     violations_.add(violation);
 
     std::string issueDate = dateTime.substr(0, 10);
@@ -132,7 +146,7 @@ std::vector<Violation> EnforcementController::search(const std::string& plate, c
         if (violation.getViolationId() == 0) {
             continue;
         }
-        if (!plate.empty() && violation.getPlateNumber() != plate) {
+        if (!plate.empty() && !samePlate(violation.getPlateNumber(), plate)) {
             continue;
         }
         std::string date = violation.getDateTime().substr(0, 10);

@@ -27,9 +27,10 @@ SubmitResult PermitController::submitApplication(const User& applicant,
     bool vehicleFound = false;
     int vehicleOwnerId = 0;
     for (const Vehicle& vehicle : vehicles_.getAll()) {
-        if (vehicle.getPlateNumber() == cleanPlate) {
+        if (samePlate(vehicle.getPlateNumber(), cleanPlate)) {
             vehicleFound = true;
             vehicleOwnerId = vehicle.getOwnerId();
+            cleanPlate = vehicle.getPlateNumber();  // store the plate exactly as registered
             break;
         }
     }
@@ -43,7 +44,7 @@ SubmitResult PermitController::submitApplication(const User& applicant,
     // One open permit per plate. Rejected and expired permits do not count.
     std::string today = todayString();
     for (const ParkingPermit& existing : permits_.getAll()) {
-        if (existing.getPlateNumber() != cleanPlate) {
+        if (!samePlate(existing.getPlateNumber(), cleanPlate)) {
             continue;
         }
         PermitStatus status = existing.getStatus();

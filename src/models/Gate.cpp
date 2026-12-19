@@ -3,6 +3,7 @@
 #include <cctype>
 
 #include "models/Enums.h"
+#include "util/Text.h"
 
 namespace {
 
@@ -62,7 +63,7 @@ AccessDecision Gate::verifyAccess(const std::string& plate,
     bool sawWrongLot = false;
 
     for (const auto& permit : permits) {
-        if (permit.getPlateNumber() != plate) {
+        if (!samePlate(permit.getPlateNumber(), plate)) {
             continue;
         }
 

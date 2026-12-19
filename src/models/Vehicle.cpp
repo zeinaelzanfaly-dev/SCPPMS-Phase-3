@@ -1,5 +1,5 @@
-// repositories/UserRepository.h (Member A, FR1): polymorphic user store (CSV-backed, or memory-only with an
-// empty path). Used by AuthController; main.cpp and SeedData (Member C) create and fill it.
+// models/Vehicle.cpp (Member A, FR2): implements Vehicle: required-field check, case-insensitive
+// unique-plate check and the CSV round trip (toCsv / fromCsv). Used by VehicleController.
 
 #include "models/Vehicle.h"
 #include <cctype>

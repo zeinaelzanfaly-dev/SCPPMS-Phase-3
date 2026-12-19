@@ -204,3 +204,39 @@ TEST_CASE("UserRepository: save and reload keeps lock state and unsupported-role
     in.close();
     std::remove(path.c_str());
 }
+
+// --- Fix: every role can be seeded, saved, reloaded and can log in ---
+#include "models/ParkingAdministrator.h"
+#include "models/SecurityOfficer.h"
+#include "SeedData.h"
+
+TEST_CASE("Seed users: all four demo logins work, also after save and reload") {
+    const std::string path = "seed_users_test_tmp.csv";
+    std::remove(path.c_str());
+    {
+        UserRepository repo(path);
+        seed_data::seedUsers(repo);
+        CHECK(repo.count() == 4);
+    }
+    UserRepository reloaded(path);   // officer and admin lines must be read back, not skipped
+    CHECK(reloaded.count() == 4);
+    AuthController auth(reloaded);
+    struct Demo { const char* login; const char* password; UserRole role; bool review; bool record; };
+    const Demo demos[] = {
+        {"student_2025", "Pass@2025", UserRole::Student, false, false},
+        {"faculty_1", "Faculty@1", UserRole::Faculty, false, false},
+        {"officer_1", "Officer@1", UserRole::Security, false, true},
+        {"admin_1", "Admin@1", UserRole::Administrator, true, true},
+    };
+    for (const Demo& d : demos) {
+        User* user = nullptr;
+        CHECK(auth.login(d.login, d.password, user) == LoginStatus::Success);
+        REQUIRE(user != nullptr);
+        CHECK(user->getRole() == d.role);
+        CHECK(user->canReviewPermits() == d.review);
+        CHECK(user->canRecordViolations() == d.record);
+    }
+    seed_data::seedUsers(reloaded);  // second run must not add duplicates
+    CHECK(reloaded.count() == 4);
+    std::remove(path.c_str());
+}

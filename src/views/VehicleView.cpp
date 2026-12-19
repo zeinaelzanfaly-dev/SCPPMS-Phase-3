@@ -1,4 +1,4 @@
-// src/views/VehicleView.cpp — Implements the console UI screens and menu loop for vehicle management.
+// src/views/VehicleView.cpp ï¿½ Implements the console UI screens and menu loop for vehicle management.
 // Delegates all validation and storage rules to VehicleController; ownerId is never read from user input.
 // Member A, FR2: the only vehicle code that uses cin/cout. Called from main.cpp (Member C) via runVehicleMenu.
 
@@ -42,7 +42,12 @@ void registerVehicleScreen(VehicleController& controller, int ownerId) {
 
     // Prompt only for vehicle attributes; ownerId comes from the authenticated session.
     const std::string plate = readLine("License plate: ", true);
-    const std::string type  = readLine("Vehicle type (e.g., Sedan, SUV): ");
+    std::string type = readLine("Vehicle type (e.g., Sedan, SUV): ");
+    // Same spelling for every vehicle: "sedan", "SEDAN" and "Sedan" are all stored as "Sedan".
+    for (std::size_t i = 0; i < type.size(); ++i) {
+        type[i] = static_cast<char>(i == 0 ? std::toupper(static_cast<unsigned char>(type[i]))
+                                           : std::tolower(static_cast<unsigned char>(type[i])));
+    }
     const std::string color = readLine("Color (optional): ");
     const std::string model = readLine("Model (optional): ");
 
@@ -83,8 +88,8 @@ void listMyVehiclesScreen(VehicleController& controller, int ownerId) {
         std::cout << (i + 1) << ". "
                   << "Plate: " << v.getPlateNumber()
                   << " | Type: " << v.getVehicleType()
-                  << " | Color: " << v.getColor()
-                  << " | Model: " << v.getModel() << "\n";
+                  << " | Color: " << (v.getColor().empty() ? "-" : v.getColor())
+                  << " | Model: " << (v.getModel().empty() ? "-" : v.getModel()) << "\n";
     }
 }
 

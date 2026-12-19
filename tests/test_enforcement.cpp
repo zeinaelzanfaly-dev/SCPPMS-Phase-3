@@ -7,6 +7,10 @@
 #include "models/Vehicle.h"
 #include "models/Violation.h"
 #include "repositories/InMemoryRepository.h"
+#include "views/ConsoleView.h"
+#include "views/EnforcementView.h"
+#include <iostream>
+#include <sstream>
 
 
 // A simple user for tests: any role, no extra CSV fields.
@@ -205,4 +209,76 @@ TEST_CASE("15: Fine appeal window and payment life cycle") {
 
     CHECK(fine.markPaid() == true);
     CHECK(fine.appeal("2026-12-20") == false);
+}
+
+// --- Fix: a fine must survive a save and reload (CSV round trip) ---
+TEST_CASE("Fine: toCsv then fromCsv keeps every field") {
+    Fine original(7, 3, 5, 250.0, FineStatus::FineIssued, "2026-12-01");
+    Fine loaded = Fine::fromCsv(original.toCsv());
+    CHECK(loaded.getFineId() == 7);
+    CHECK(loaded.getViolationId() == 3);
+    CHECK(loaded.getOwnerId() == 5);
+    CHECK(loaded.getAmount() == doctest::Approx(250.0));
+    CHECK(loaded.getStatus() == FineStatus::FineIssued);
+    CHECK(loaded.getIssueDate() == "2026-12-01");
+    CHECK(Fine::fromCsv("1,1,1,-5.0,FineIssued,2026-12-01,0").getFineId() == 0);  // negative amount is refused
+}
+
+// --- Fix: plate case, real calendar dates ---
+TEST_CASE_FIXTURE(EnforcementFixture, "Violation is recorded and found whatever the plate case") {
+    Fine fine;
+    CHECK(controller.recordViolation(officer, "234ABC", ViolationType::NoPermit,
+                                     "Lot A", "2026-12-17 10:30", fine) == RecordResult::Success);
+    CHECK(fine.getOwnerId() == 5);
+    CHECK(violations.getAll()[0].getPlateNumber() == "234abc");  // saved as registered
+    CHECK(controller.search("234ABC", "", "").size() == 1);
+    CHECK(controller.search("234abc", "", "").size() == 1);
+}
+
+TEST_CASE("Date check rejects days that do not exist") {
+    CHECK(EnforcementController::isValidDate("2026-12-31"));
+    CHECK(EnforcementController::isValidDate("2028-02-29"));
+    CHECK_FALSE(EnforcementController::isValidDate("2026-02-31"));
+    CHECK_FALSE(EnforcementController::isValidDate("2027-02-29"));
+    CHECK_FALSE(EnforcementController::isValidDate("2026-04-31"));
+}
+
+// --- Fix: "blank = any" prompts must accept an empty answer, and the admin menu must offer penalties ---
+namespace {
+struct TypedInput {
+    std::istringstream in;
+    std::ostringstream out;
+    std::streambuf* oldIn;
+    std::streambuf* oldOut;
+    explicit TypedInput(const std::string& typed)
+        : in(typed), oldIn(std::cin.rdbuf(in.rdbuf())), oldOut(std::cout.rdbuf(out.rdbuf())) {}
+    ~TypedInput() { std::cin.rdbuf(oldIn); std::cout.rdbuf(oldOut); }
+    std::string output() const { return out.str(); }
+};
+}  // namespace
+
+TEST_CASE_FIXTURE(EnforcementFixture, "Search screen accepts blank plate and dates (blank = any)") {
+    Fine fine;
+    controller.recordViolation(officer, "234abc", ViolationType::Overstay, "Lot A", "2026-12-17 10:30", fine);
+    std::string shown;
+    {
+        TypedInput typed("\n\n\n");
+        enforcement_view::searchViolationsScreen(controller, admin);
+        shown = typed.output();
+    }
+    CHECK(shown.find("234abc") != std::string::npos);
+}
+
+TEST_CASE_FIXTURE(EnforcementFixture, "AT-08: the administrator menu offers Edit penalty and it works") {
+    std::string shown;
+    {
+        TypedInput typed("3\n1\n350\n0\n");   // Edit penalty, Expired permit, 350, back
+        enforcement_view::runEnforcementMenu(controller, admin);
+        shown = typed.output();
+    }
+    CHECK(shown.find("Edit penalty") != std::string::npos);
+    CHECK(shown.find("Penalty updated.") != std::string::npos);
+    Fine fine;
+    controller.recordViolation(officer, "234abc", ViolationType::ExpiredPermit, "Lot A", "2026-12-17 10:30", fine);
+    CHECK(fine.getAmount() == doctest::Approx(350.0));
 }

@@ -256,3 +256,13 @@ TEST_CASE("AT-05: SeedData populates initial lots only when empty") {
     seed_data::seedLots(lots);
     CHECK(lots.getAll().size() == 3);
 }
+
+// --- Fix: the gate must not care about plate case ---
+TEST_CASE("Gate: plate is matched ignoring case") {
+    Gate gate(1, "ANPR");
+    std::vector<ParkingPermit> permits = {
+        ParkingPermit(1, "234abc", 5, "Semester", "2026-01-01", "2026-12-31", "LotA",
+                      PermitStatus::Active, "")};
+    CHECK(gate.verifyAccess("234ABC", "LotA", "2026-06-01", permits).approved);
+    CHECK_FALSE(gate.verifyAccess("234ABC", "LotB", "2026-06-01", permits).approved);
+}

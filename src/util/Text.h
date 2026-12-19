@@ -47,4 +47,18 @@ inline std::string cleanText(const std::string& text) {
     return trim(result);
 }
 
+// Plate comparison helpers: "abc123", " ABC123 " and "Abc123" are the same plate.
+// Use samePlate() everywhere two plates are compared (permits, gate, violations).
+inline std::string plateKey(const std::string& plate) {
+    std::string key = trim(plate);
+    for (char& c : key) {
+        c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    }
+    return key;
+}
+
+inline bool samePlate(const std::string& a, const std::string& b) {
+    return plateKey(a) == plateKey(b);
+}
+
 #endif

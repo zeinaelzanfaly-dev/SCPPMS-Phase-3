@@ -48,6 +48,9 @@ int main() {
     // Seed initial campus lots if data/lots.csv has no records yet
     seed_data::seedLots(lots);
 
+    // Create the demo accounts that are missing (a fresh clone has no data/users.csv)
+    seed_data::seedUsers(users);
+
     // Controllers: coordinate business rules via repository references (DIP)
     AuthController authController(users);
     VehicleController vehicleController(vehicles);
@@ -101,10 +104,10 @@ int main() {
         // Shown to all signed-in users so students/faculty can open "My Fines",
         // while officers see record/search and admins see search/edit penalty.
         console::line("5. Violations & Fines Menu");
-        console::line("9. Logout");
+        console::line("6. Logout");
         console::line("0. Exit");
 
-        const int choice = console::promptInt("Select option", 0, 9);
+        const int choice = console::promptInt("Select option", 0, 6);
         if (choice == 0) {
             // End session cleanly before exiting the application
             authController.logout(*currentUser);
@@ -133,14 +136,14 @@ int main() {
                 // Delegates role-specific options (My Fines / Search / Record / Edit Penalty)
                 enforcement_view::runEnforcementMenu(enforcementController, *currentUser);
                 break;
-            case 9:
+            case 6:
                 // Clear active session and return to the logged-out menu
                 authController.logout(*currentUser);
                 currentUser = nullptr;
                 console::line("Logged out.");
                 break;
             default:
-                // Handles numbers like 6-8 that are inside [0, 9] but not mapped
+                // Not reachable while promptInt limits the range to 0-6; kept as a safety net
                 console::line("Invalid option. Please try again.");
                 break;
         }

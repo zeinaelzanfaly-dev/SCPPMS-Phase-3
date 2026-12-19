@@ -30,7 +30,7 @@ namespace enforcement_view {
     // Prompts for a date or blank filter; returns "invalid after 3 failed tries.
     static std::string askDateOrBlank(const std::string& label) {
         for (int attempt=0; attempt<3; ++attempt) {
-            std::string answer = console::prompt(label);
+            std::string answer = console::promptOptional(label);
             if (answer.empty()) {
                 return "";
             }
@@ -154,7 +154,7 @@ namespace enforcement_view {
         (void)user;
         console::header("Search Violations");
 
-        std::string plate = console::prompt("Plate (blank = any)");
+        std::string plate = console::promptOptional("Plate (blank = any)");
         std::string from = askDateOrBlank("From date (YYYY-MM-DD, blank = any)");
         std::string to = askDateOrBlank("To date (YYYY-MM-DD, blank = any)");
 
@@ -217,14 +217,32 @@ namespace enforcement_view {
     // and sends the choice to the matching screen. Loops until the user chooses 0.
     void runEnforcementMenu(EnforcementController& controller, const User& user) {
         while (true) {
-            int maxOption = 1;
-
-            if (user.canRecordViolations()) {
-                maxOption = 2;
+            // The administrator is checked first: an administrator can also record violations,
+            // so testing canRecordViolations() first would hide "Edit penalty" (AT-08).
+            if (user.getRole() == UserRole::Administrator) {
+                console::line("1. Record violation");
+                console::line("2. Search violations");
+                console::line("3. Edit penalty");
+                console::line("0. Back");
+                int choice = console::promptInt("Choose an option", 0, 3);
+                switch (choice) {
+                    case 0:
+                        return;
+                    case 1:
+                        recordViolationScreen(controller, user);
+                        break;
+                    case 2:
+                        searchViolationsScreen(controller, user);
+                        break;
+                    case 3:
+                        editPenaltyScreen(controller, user);
+                        break;
+                }
+            } else if (user.canRecordViolations()) {
                 console::line("1. Record violation");
                 console::line("2. Search violations");
                 console::line("0. Back");
-                int choice = console::promptInt("Choose an option", 0, maxOption);
+                int choice = console::promptInt("Choose an option", 0, 2);
                 switch (choice) {
                     case 0:
                         return;
@@ -235,27 +253,10 @@ namespace enforcement_view {
                         searchViolationsScreen(controller, user);
                         break;
                 }
-            } else if (user.getRole() == UserRole::Administrator) {
-                maxOption = 2;
-                console::line("1. Search violations");
-                console::line("2. Edit penalty");
-                console::line("0. Back");
-                int choice = console::promptInt("Choose an option", 0, maxOption);
-                switch (choice) {
-                    case 0:
-                        return;
-                    case 1:
-                        searchViolationsScreen(controller, user);
-                        break;
-                    case 2:
-                        editPenaltyScreen(controller, user);
-                        break;
-                }
             } else {
-                maxOption = 1;
                 console::line("1. My fines");
                 console::line("0. Back");
-                int choice = console::promptInt("Choose an option", 0, maxOption);
+                int choice = console::promptInt("Choose an option", 0, 1);
                 switch (choice) {
                     case 0:
                         return;
@@ -267,4 +268,3 @@ namespace enforcement_view {
         }
     }
 }  //namespace enforcement_view
-
