@@ -2,7 +2,6 @@
 #define PARKING_LOT_H
 
 #include <string>
-
 #include "models/Enums.h"
 
 class ParkingLot {
