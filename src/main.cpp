@@ -115,11 +115,11 @@ int main() {
         switch (choice) {
             case 1:
                 // Register a new vehicle under the signed-in user
-                vehicle_view::registerVehicleScreen(vehicleController, *currentUser);
+                vehicle_view::registerVehicleScreen(vehicleController, currentUser->getUserId());
                 break;
             case 2:
                 // List vehicles owned by the signed-in user
-                vehicle_view::listMyVehiclesScreen(vehicleController, *currentUser);
+                vehicle_view::listMyVehiclesScreen(vehicleController, currentUser->getUserId());
                 break;
             case 3:
                 // Permit application, renewal, and status workflows
