@@ -33,8 +33,8 @@ AuthController::AuthController(UserRepository& users)
     : users_(users) {
 }
 
-/*Checks an email (or username) and password and logs the user in if they are correct.
-Uses the current time. Same behaviour as the overload below; see it for the steps.*/
+/*Checks an email (or username) and password using the current time.
+Same behaviour as the overload below; see it for the steps.*/
 LoginStatus AuthController::login(const std::string& email,
                                   const std::string& password,
                                   User*& loggedIn) {
