@@ -1,0 +1,54 @@
+# depslib dependency file v1.0
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\controllers\authcontroller.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\controllers\enforcementcontroller.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\controllers\gatecontroller.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\controllers\lotcontroller.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\controllers\permitcontroller.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\controllers\vehiclecontroller.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\main.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\models\fine.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\models\gate.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\models\guestpass.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\models\parkinglot.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\models\parkingpermit.cpp
+
+1797615440 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\models\vehicle.cpp
+	"models/Vehicle.h"
+	<cctype>
+	<cstdlib>
+	<string>
+	<vector>
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\models\violation.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\repositories\userrepository.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\seeddata.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\views\authview.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\views\consoleview.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\views\enforcementview.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\views\lotview.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\views\permitview.cpp
+
+1797343057 source:d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\views\vehicleview.cpp
+
+1797618651 d:\uni\year 2\semester 1\sw\project phase 3\scppms-phase-3\src\models\vehicle.h
+	<string>
+	<vector>
+
